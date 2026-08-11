@@ -17,37 +17,8 @@ class RobotController(Node):
                                 self.target_callback,
                                 10)
         
-    def plan_and_execute(
-        self,
-        single_plan_parameters=None,
-        multi_plan_parameters=None,
-    ):
-        logger = self.get_logger()
-        robot = self.robot
-        planning_component = self.arm
-        """A helper function to plan and execute a motion."""
-        logger.info("Planning trajectory")
-        if multi_plan_parameters is not None:
-                plan_result = planning_component.plan(
-                        multi_plan_parameters=multi_plan_parameters
-                )
-        elif single_plan_parameters is not None:
-                plan_result = planning_component.plan(
-                        single_plan_parameters=single_plan_parameters
-                )
-        else:
-                plan_result = planning_component.plan()
-
-        # execute the plan
-        if plan_result:
-                logger.info("Executing plan")
-                robot_trajectory = plan_result.trajectory
-                robot.execute(robot_trajectory, controllers=[])
-        else:
-                logger.error("Planning failed")
-
-    def target_callback(self,msg):
-        self.get_logger().info(f"Point {msg.x}, {msg.y}, {msg.z}")
+    def target_callback(self, msg):
+        self.get_logger().info(f"Received target point: {msg.x}, {msg.y}, {msg.z}")
 
         goal_pose = PoseStamped()
         goal_pose.header.frame_id = 'base_link'
@@ -62,21 +33,20 @@ class RobotController(Node):
         goal_pose.pose.orientation.w = 0.0
 
         self.arm.set_goal_state(pose_stamped_msg=goal_pose, pose_link='tool0')
+        self.arm.set_start_state_to_current_state()
 
-        self.arm.set_start_state(configuration_name="ready")
-        self.arm.set_goal_state(configuration_name="extended")
         plan_result = self.arm.plan()
 
-
-        
-
-    
+        if plan_result:
+            self.get_logger().info("Planning successful, executing motion...")
+            self.robot.execute(plan_result.trajectory, controllers=[])
+        else:
+            self.get_logger().error("Cannot compute path to this point!")
 
 def main(args=None):
     rclpy.init(args=args)
     node = RobotController()
     rclpy.spin(node)
-
     rclpy.shutdown()
 
 if __name__ == '__main__':

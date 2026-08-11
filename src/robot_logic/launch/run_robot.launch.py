@@ -21,10 +21,16 @@ def generate_launch_description():
         .to_moveit_configs()
     )
 
-    # Wymuszamy aktywację rurociągu OMPL w silniku MoveItCpp
-    moveit_py_params = {
-        "planning_pipelines": {
-            "pipeline_names": ["ompl"]
+    # MoveItPy domyślnie szuka tej konkretnej paczki parametrów, żeby wiedzieć, jak planować ruch.
+    # Dodajemy ją jako osobny klucz, więc nie uszkodzi reszty konfiguracji.
+    plan_params = {
+        "plan_request_params": {
+            "planning_pipeline": "ompl",
+            "planner_id": "RRTConnectkConfigDefault",
+            "planning_attempts": 10,
+            "planning_time": 10.0,
+            "max_velocity_scaling_factor": 0.1,
+            "max_acceleration_scaling_factor": 0.1,
         }
     }
 
@@ -35,7 +41,7 @@ def generate_launch_description():
         output="screen",
         parameters=[
             moveit_config.to_dict(),
-            moveit_py_params
+            plan_params
         ]
     )
 
