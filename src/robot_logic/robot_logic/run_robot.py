@@ -1,32 +1,26 @@
 import rclpy
 from rclpy.node import Node
-
 from geometry_msgs.msg import Point, PoseStamped
-from moveit.planning import MoveItPy, PlanRequestParameters
+from moveit.planning import MoveItPy
 
 class RobotController(Node):
     def __init__(self):
         super().__init__('simple_pick_place_node')
-
         self.get_logger().info("Starting")
         self.robot = MoveItPy(node_name="moveit_py_node")
         self.arm = self.robot.get_planning_component("ur_manipulator")
 
-        self.create_subscription(Point, 
-                                '/target_position',
-                                self.target_callback,
-                                10)
+        self.create_subscription(Point, '/target_position', self.target_callback, 10)
         
     def target_callback(self, msg):
         self.get_logger().info(f"Received target point: {msg.x}, {msg.y}, {msg.z}")
 
         goal_pose = PoseStamped()
         goal_pose.header.frame_id = 'base_link'
-
         goal_pose.pose.position.x = msg.x
         goal_pose.pose.position.y = msg.y
         goal_pose.pose.position.z = msg.z
-
+        
         goal_pose.pose.orientation.x = 1.0
         goal_pose.pose.orientation.y = 0.0
         goal_pose.pose.orientation.z = 0.0
