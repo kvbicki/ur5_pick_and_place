@@ -21,9 +21,6 @@ def generate_launch_description():
         .to_moveit_configs()
     )
 
-    # Te dwa klucze są unikalne, więc system ich nie nadpisze.
-    # 1. Mówi silnikowi MoveItCpp, żeby w ogóle włączył OMPL
-    # 2. Daje domyślne parametry dla funkcji .plan()
     moveit_py_params = {
         "planning_pipelines": {
             "pipeline_names": ["ompl"]
