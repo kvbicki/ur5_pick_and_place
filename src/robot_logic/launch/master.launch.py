@@ -21,16 +21,38 @@ def generate_launch_description():
     )
 
     table_sdf = os.path.join(my_pkg_dir, 'models', 'table.sdf')
-    spawn_table = TimerAction(
-        period=5.0,
-        actions=[
-            Node(
-                package='ros_gz_sim',
-                executable='create',
-                arguments=['-file', table_sdf, '-name', 'table'],
-                output='screen'
-            )
-        ]
+    camera_sdf = os.path.join(my_pkg_dir, 'models', 'camera.sdf')
+    cube_sdf = os.path.join(my_pkg_dir,'models', 'cube.sdf')
+
+    spawn_objects = TimerAction(
+            period=5.0,
+            actions=[
+                Node(
+                    package='ros_gz_sim',
+                    executable='create',
+                    arguments=['-file', table_sdf, '-name', 'table'],
+                    output='screen'
+                ),
+                Node(
+                    package='ros_gz_sim',
+                    executable='create',
+                    arguments=['-file', camera_sdf, '-name', 'overhead_camera'],
+                    output='screen'
+                ),
+                Node(
+                    package='ros_gz_sim',
+                    executable='create',
+                    arguments=['-file', cube_sdf, '-name', 'red_cube', '-x', '0.3', '-y', '0.3', '-z', '0.1'],
+                    output='screen'
+                )
+            ]
+        )
+
+    bridge_node = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        arguments=['/camera/image_raw@sensor_msgs/msg/Image@gz.msgs.Image'],
+        output='screen'
     )
 
     my_robot_logic = TimerAction(
@@ -45,6 +67,7 @@ def generate_launch_description():
     return LaunchDescription([
         gazebo_launch,
         moveit_launch,
-        spawn_table,
+        spawn_objects,
+        bridge_node,
         my_robot_logic
     ])

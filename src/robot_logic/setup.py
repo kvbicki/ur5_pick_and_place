@@ -27,7 +27,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'run_robot = robot_logic.run_robot:main'
+            'run_robot = robot_logic.run_robot:main',
+            'vision_node = robot_logic.vision_node:main',
         ],
     },
 )

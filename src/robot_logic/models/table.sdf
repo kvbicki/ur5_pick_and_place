@@ -1,20 +1,16 @@
 <?xml version="1.0" ?>
 <sdf version="1.8">
   <model name="physical_table">
-    <static>true</static> 
-    
+    <static>true</static>
     <link name="table_link">
-      <!-- Pozycja stołu. Format to: X Y Z Roll Pitch Yaw -->
       <pose>0 0 -0.05 0 0 0</pose>
-      
       <collision name="collision">
         <geometry>
           <box>
-            <size>2.0 2.0 0.1</size> <!-- Wymiary zgodne z MoveIt -->
+            <size>2.0 2.0 0.1</size>
           </box>
         </geometry>
       </collision>
-      
       <visual name="visual">
         <geometry>
           <box>
