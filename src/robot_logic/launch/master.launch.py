@@ -10,10 +10,15 @@ def generate_launch_description():
     ur_sim_dir = get_package_share_directory('ur_simulation_gz')
     ur_moveit_dir = get_package_share_directory('ur_moveit_config')
 
+    world_path = os.path.join(my_pkg_dir, 'models', 'custom_world.sdf')
+
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(ur_sim_dir, 'launch', 'ur_sim_control.launch.py')),
-        launch_arguments={'ur_type': 'ur5e'}.items()
-    )
+        launch_arguments={
+            'ur_type': 'ur5e',
+            'world_file': world_path
+        }.items()
+        )
 
     moveit_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(ur_moveit_dir, 'launch', 'ur_moveit.launch.py')),
@@ -36,7 +41,8 @@ def generate_launch_description():
                 Node(
                     package='ros_gz_sim',
                     executable='create',
-                    arguments=['-file', camera_sdf, '-name', 'overhead_camera'],
+                    arguments=['-file', camera_sdf, '-name', 'overhead_camera',
+                            '-x', '0.3', '-y', '0.0', '-z', '1.0'],
                     output='screen'
                 ),
                 Node(
