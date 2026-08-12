@@ -42,7 +42,8 @@ def generate_launch_description():
         output="screen",
         parameters=[
             moveit_config.to_dict(),
-            moveit_py_params
+            moveit_py_params,
+            {"use_sim_time": True}
         ]
     )
 
