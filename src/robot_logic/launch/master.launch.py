@@ -57,7 +57,10 @@ def generate_launch_description():
     bridge_node = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
-        arguments=['/camera/image_raw@sensor_msgs/msg/Image@gz.msgs.Image'],
+        arguments=[
+            '/camera/image_raw@sensor_msgs/msg/Image@gz.msgs.Image',
+           '/world/robot_world/set_pose@ros_gz_interfaces/srv/SetEntityPose'
+                ],
         output='screen'
     )
 

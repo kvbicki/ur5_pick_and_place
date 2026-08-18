@@ -2,7 +2,7 @@
 <sdf version="1.8">
   <model name="overhead_camera">
     <static>true</static>
-    <pose>0.3 0.0 1.0 0 0 0</pose>
+    <pose>0.0 0.0 0.0 0 0 0</pose>
 
     <link name="link">
       <sensor name="camera_sensor" type="camera">

@@ -20,7 +20,6 @@ class RobotController(Node):
         
         time.sleep(1)
         self.spawn_table()
-        self.spawn_place_target()
 
     def return_home(self):
         return_pose = PoseStamped()
@@ -34,25 +33,6 @@ class RobotController(Node):
         return_pose.pose.orientation.w = 0.0
         self.move_to_pose(return_pose)
 
-    def spawn_place_target(self):
-        target = CollisionObject()
-        target.header.frame_id = 'base_link'
-        target.id = 'target'
-        target.operation = CollisionObject.ADD
-        shape = SolidPrimitive()
-        shape.type = SolidPrimitive.BOX
-        shape.dimensions = [0.05, 0.05, 0.05]
-
-        target_pose = Pose()
-        target_pose.position.x = 0.3
-        target_pose.position.y = 0.3
-        target_pose.position.z = 0.2
-
-        target.primitives.append(shape)
-        target.primitive_poses.append(target_pose)
-
-        self.scene_pub.publish(target)
-        
     def spawn_table(self):
         table = CollisionObject()
         table.header.frame_id = 'base_link'
@@ -104,7 +84,7 @@ class RobotController(Node):
 
         detach_msg = AttachedCollisionObject()
         detach_msg.link_name = 'tool0'
-        detach_msg.object.id = 'target'
+        detach_msg.object.id = 'red_cube'
         detach_msg.object.operation = CollisionObject.REMOVE
         self.target_pub.publish(detach_msg)
         time.sleep(1)
@@ -134,7 +114,7 @@ class RobotController(Node):
         
         attach_msg = AttachedCollisionObject()
         attach_msg.link_name = 'tool0'
-        attach_msg.object.id = 'target'
+        attach_msg.object.id = 'red_cube'
         attach_msg.object.operation = CollisionObject.ADD
         self.target_pub.publish(attach_msg)
         time.sleep(1)
