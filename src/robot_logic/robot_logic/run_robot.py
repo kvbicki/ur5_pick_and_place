@@ -4,6 +4,8 @@ from geometry_msgs.msg import Point, PoseStamped, Pose
 from moveit_msgs.msg import CollisionObject, AttachedCollisionObject
 from shape_msgs.msg import SolidPrimitive
 from moveit.planning import MoveItPy
+from ros_gz_interfaces.srv import SetEntityPose
+from ros_gz_interfaces.msg import Entity
 import time
 
 class RobotController(Node):
@@ -17,9 +19,22 @@ class RobotController(Node):
         self.create_subscription(Point, '/target_position', self.target_callback, 10)
         self.scene_pub = self.create_publisher(CollisionObject,'/collision_object', 10)
         self.target_pub = self.create_publisher(AttachedCollisionObject,'/attached_collision_object', 10)
-        
+        self.set_pose_client = self.create_client(SetEntityPose, '/world/robot_world/set_pose')
+        self.holding_cube = False
+
         time.sleep(1)
         self.spawn_table()
+
+    def teleport_cube(self, x, y, z):
+        req = SetEntityPose.Request()
+        req.entity.name = 'red_cube'
+        req.entity.type = Entity.MODEL
+        req.pose.position.x = x
+        req.pose.position.y = y
+        req.pose.position.z = z
+        req.pose.orientation.w = 1.0
+        if self.set_pose_client.wait_for_service(timeout_sec=1.0):
+            self.set_pose_client.call_async(req)
 
     def return_home(self):
         return_pose = PoseStamped()
@@ -62,6 +77,10 @@ class RobotController(Node):
         else:
             self.get_logger().error("Cannot compute path to this point")
 
+        if self.holding_cube:
+            p = pose.pose.position
+            self.teleport_cube(p.x, p.y, p.z - 0.1)
+
     def place(self):
         x, y, z = self.place_position
         place_pose = PoseStamped()
@@ -87,6 +106,7 @@ class RobotController(Node):
         detach_msg.object.id = 'red_cube'
         detach_msg.object.operation = CollisionObject.REMOVE
         self.target_pub.publish(detach_msg)
+        self.holding_cube = False
         time.sleep(1)
 
         place_pose.pose.position.z = z + 0.1
@@ -117,11 +137,14 @@ class RobotController(Node):
         attach_msg.object.id = 'red_cube'
         attach_msg.object.operation = CollisionObject.ADD
         self.target_pub.publish(attach_msg)
+        self.holding_cube = True
         time.sleep(1)
         
         goal_pose.pose.position.z = msg.z + 0.15
         self.move_to_pose(goal_pose)
 
+
+        
     def target_callback(self, msg):
         self.get_logger().info(f"Received target point: {msg.x}, {msg.y}, {msg.z}")
         self.pick(msg)
